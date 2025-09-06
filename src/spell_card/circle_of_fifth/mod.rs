@@ -69,10 +69,7 @@ fn circle_of_fifth_setup(
                     params: PatternParams {
                         scale: 40.,
                         bullet_amount: 48,
-                        bullet_movement: MovementType::Circle {
-                            speed: 60.,
-                            accel: 300.,
-                        },
+                        bullet_movement: MovementType::PerfectCircle { speed: 2. },
                         construction_frequency: Duration::from_secs_f64(0.008),
                     },
                     construction: ConstructionType::RegularPolygon(6),
@@ -84,8 +81,8 @@ fn circle_of_fifth_setup(
                         scale: 40.,
                         bullet_amount: 96,
                         bullet_movement: MovementType::Circle {
-                            speed: 30.,
-                            accel: 300.,
+                            speed: 12.,
+                            accel: 200.,
                         },
                         construction_frequency: Duration::from_secs_f64(0.008),
                     },

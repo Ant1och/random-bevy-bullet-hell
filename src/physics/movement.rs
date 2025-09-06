@@ -16,6 +16,9 @@ pub enum MovementType {
         speed: f32,
         accel: f32,
     },
+    PerfectCircle {
+        speed: f32,
+    },
 }
 
 impl MovementType {
@@ -28,6 +31,10 @@ impl MovementType {
                 let velocity = Vec2::from_angle(PI / 2.).rotate(position);
                 velocity / velocity.length() * speed
             }
+            PerfectCircle { speed } => {
+                let velocity = Vec2::from_angle(PI / 2.).rotate(position);
+                velocity * speed.powf(0.5)
+            }
         }
     }
     pub fn acceleration(&self, position: Vec2) -> Vec2 {
@@ -36,6 +43,7 @@ impl MovementType {
             Still => Vec2::ZERO,
             Linear { velocity, accel } => velocity.normalize_or_zero() * accel,
             Circle { speed: _, accel } => -position.normalize_or_zero() * accel,
+            PerfectCircle { speed } => -position * speed,
         }
     }
 }
