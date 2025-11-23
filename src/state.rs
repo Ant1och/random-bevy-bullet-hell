@@ -7,7 +7,7 @@ pub enum AppState {
     LoadingLevel,
     LoadingLevelAssets,
     Playing,
-    Pause,
+    // Pause,
 }
 
 fn check_assets(

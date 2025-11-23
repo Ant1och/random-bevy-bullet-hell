@@ -3,10 +3,14 @@ use std::collections::HashSet;
 use bevy::{platform::collections::HashMap, prelude::*};
 use bevy_ecs_ldtk::prelude::*;
 
-use bevy_rapier2d::prelude::*;
+// use bevy_rapier2d::prelude::*;
+use avian2d::prelude::*;
 
 #[derive(Eq, PartialEq, Debug, Default, Component)]
 pub struct Wall;
+
+#[derive(Debug, Default, Component)]
+pub struct Dummy;
 
 #[derive(Debug, Default, Bundle, LdtkIntCell)]
 pub struct WallBundle {
@@ -157,17 +161,19 @@ pub fn spawn_wall_collision(
                     for wall_rect in wall_rects {
                         level
                             .spawn_empty()
-                            .insert(Collider::cuboid(
+                            .insert(Collider::rectangle(
                                 (wall_rect.right as f32 - wall_rect.left as f32 + 1.)
                                     * grid_size as f32
-                                    / 2.,
+                                    - 0.9,
                                 (wall_rect.top as f32 - wall_rect.bottom as f32 + 1.)
                                     * grid_size as f32
-                                    / 2.,
+                                    - 0.2,
                             ))
-                            .insert(RigidBody::Fixed)
-                            .insert(Friction::new(0.))
-                            .insert(Restitution::new(0.))
+                            .insert(RigidBody::Static)
+                            .insert(Dummy)
+                            .insert(CollisionEventsEnabled)
+                            .insert(Friction::ZERO)
+                            .insert(Restitution::ZERO)
                             .insert(Transform::from_xyz(
                                 (wall_rect.left + wall_rect.right + 1) as f32 * grid_size as f32
                                     / 2.,

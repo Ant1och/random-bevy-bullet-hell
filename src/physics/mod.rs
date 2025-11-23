@@ -1,7 +1,7 @@
 use crate::{config::ldtk::LDTK_VECTOR_SCALE, shared::ldtk_to_bevy_vec2};
+use avian2d::prelude::*;
 use bevy::prelude::*;
 use bevy_ecs_ldtk::prelude::*;
-use bevy_rapier2d::prelude::*;
 
 pub mod looking_direction;
 pub mod movement;
@@ -105,13 +105,26 @@ pub fn despawn_no_children(
     }
 }
 
+fn physics_velocity(
+    mut query: Query<
+        (&mut Transform, &LinearVelocity),
+        (Without<RigidBody>, Without<RigidBodyDisabled>),
+    >,
+    time: Res<Time>,
+) {
+    let delta = time.delta_secs();
+    for (mut transform, velocity) in &mut query {
+        transform.translation += velocity.0.extend(0.) * delta;
+    }
+}
+
 fn physics_acceleration(
-    mut query: Query<(&mut Velocity, &Acceleration), Without<RigidBodyDisabled>>,
+    mut query: Query<(&mut LinearVelocity, &Acceleration), Without<RigidBodyDisabled>>,
     time: Res<Time>,
 ) {
     let delta = time.delta_secs();
     for (mut velocity, accel) in &mut query {
-        velocity.linvel += accel.0 * delta;
+        velocity.0 += accel.0 * delta;
     }
 }
 
@@ -120,6 +133,7 @@ pub struct PhysicsPlugin;
 impl Plugin for PhysicsPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MovementTypePlugin)
+            .add_systems(Update, physics_velocity)
             .add_systems(Update, physics_acceleration)
             .add_systems(Update, update_out_of_bounds)
             .add_systems(Update, add_out_of_bounds)

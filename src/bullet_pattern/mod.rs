@@ -2,10 +2,10 @@ use crate::bullet::BulletBundle;
 use crate::colliders::SensorBundle;
 use crate::physics::movement::MovementType;
 use crate::physics::{despawn_no_children, Acceleration, DespawnIfNoChildren};
+use avian2d::prelude::*;
 use bevy::prelude::*;
 use bevy_aseprite_ultra::prelude::*;
 use bevy_ecs_ldtk::prelude::*;
-use bevy_rapier2d::prelude::*;
 use std::time::Duration;
 
 pub mod construction;
@@ -37,7 +37,8 @@ pub struct PatternBundle {
     pub animation: AseAnimation,
     #[with(Acceleration::from_field)]
     pub accel: Acceleration,
-    pub velocity: Velocity,
+    pub linear_velocity: LinearVelocity,
+    pub angular_velocity: AngularVelocity,
     #[from_entity_instance]
     pub sensor_bundle: SensorBundle,
     #[with(PatternParams::from_field)]

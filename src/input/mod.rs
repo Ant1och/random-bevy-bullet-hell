@@ -6,7 +6,7 @@ use crate::{input::debug::DebugAction, player::Player, state::AppState};
 #[cfg(debug_assertions)]
 pub mod debug;
 
-#[derive(Event)]
+#[derive(Event, Message)]
 pub struct InputMapChange;
 
 #[derive(Actionlike, Hash, PartialEq, Eq, Debug, Reflect, Copy, Clone)]
@@ -64,7 +64,7 @@ fn setup_player_input_map(input_map: Single<&mut InputMap<Action>, Added<Player>
     );
 }
 
-fn update_player_input_map(events: EventReader<InputMapChange>) {
+fn update_player_input_map(events: MessageReader<InputMapChange>) {
     if !events.is_empty() {
         todo!()
     }
@@ -75,7 +75,7 @@ pub struct CustomInputPlugin;
 impl Plugin for CustomInputPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(InputManagerPlugin::<Action>::default())
-            .add_event::<InputMapChange>()
+            .add_message::<InputMapChange>()
             .add_systems(Update, setup_player_input_map)
             .add_systems(Update, update_player_input_map);
 

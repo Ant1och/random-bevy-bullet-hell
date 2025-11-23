@@ -1,5 +1,5 @@
+use bevy::camera::ScalingMode;
 use bevy::prelude::*;
-use bevy::render::camera::ScalingMode;
 use bevy_ecs_ldtk::prelude::*;
 
 use crate::physics::IsOutOfBounds;

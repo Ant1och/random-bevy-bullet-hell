@@ -25,7 +25,7 @@ fn looking_direction(player: Single<(&mut Sprite, &LookingDirection), With<Playe
 fn player_animation(
     player: Single<(&PlayerState, &mut Aseprite), With<Player>>,
     aseprites: Res<Assets<AsepriteAsset>>,
-    mut events: EventReader<ChangePlayerState>,
+    mut events: MessageReader<ChangePlayerState>,
 ) {
     let (state, mut ase) = player.into_inner();
     for _ in events.read() {
@@ -55,16 +55,16 @@ fn set_player_sprite(
     let anim = AsepriteAnimation::new(ase_asset.info(), PlayerState::default().animation_tag());
     cmd.entity(player).insert((
         Sprite {
-            image: ase_asset.texture().clone_weak(),
+            image: ase_asset.texture().clone(),
             texture_atlas: Some(TextureAtlas {
                 index: anim.current_frame(),
-                layout: ase_asset.layout().clone_weak(),
+                layout: ase_asset.layout().clone(),
             }),
             ..default()
         },
         Aseprite {
             anim,
-            asset: ase_handle.clone_weak(),
+            asset: ase_handle.clone(),
         },
     ));
 }

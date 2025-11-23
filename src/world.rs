@@ -1,18 +1,19 @@
 use crate::player::Player;
+use avian2d::prelude::Gravity;
 use bevy::prelude::*;
 use bevy_ecs_ldtk::prelude::*;
-use bevy_rapier2d::prelude::*;
+// use bevy_rapier2d::prelude::*;
+// use avian2d::prelude::*;
 
-use crate::{config::world::WORLD_GRAVITY, state::AppState};
+use crate::state::AppState;
 
 fn setup(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
-    mut rapier_config: Query<&mut RapierConfiguration>,
+    mut gravity: ResMut<Gravity>,
     mut state: ResMut<NextState<AppState>>,
 ) {
-    rapier_config.single_mut().unwrap().gravity = Vec2::new(0., WORLD_GRAVITY);
-
+    gravity.0 = Vec2::ZERO;
     let ldtk_handle = asset_server.load("level.ldtk").into();
     commands.spawn(LdtkWorldBundle {
         ldtk_handle,

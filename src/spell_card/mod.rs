@@ -36,7 +36,7 @@ impl SpellCardTimer {
 
     fn tick(mut timers: Query<(&mut SpellCardTimer, Entity)>, time: Res<Time>, mut cmd: Commands) {
         for (mut timer, card) in &mut timers {
-            if timer.0.tick(time.delta()).finished() {
+            if timer.0.tick(time.delta()).is_finished() {
                 cmd.entity(card).despawn();
             }
         }

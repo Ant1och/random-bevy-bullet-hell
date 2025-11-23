@@ -26,7 +26,7 @@ pub struct YuyukoBundle {
     pub entity_instance: EntityInstance,
 }
 
-#[derive(Event)]
+#[derive(Event, Message)]
 struct SpawnCardEvent {
     parent: Entity,
     card: SpellCard,
@@ -41,7 +41,7 @@ impl SpawnCardEvent {
 impl Yuyuko {
     fn fight(
         mut bosses: Query<(Entity, &mut SpellCardList), Added<Yuyuko>>,
-        mut card_events: EventWriter<SpawnCardEvent>,
+        mut card_events: MessageWriter<SpawnCardEvent>,
     ) {
         for (yuyuko, mut card_list) in &mut bosses {
             let Some(card) = card_list.random() else {
@@ -54,7 +54,7 @@ impl Yuyuko {
         }
     }
 
-    fn spawn_card(mut card_events: EventMutator<SpawnCardEvent>, mut cmd: Commands) {
+    fn spawn_card(mut card_events: MessageMutator<SpawnCardEvent>, mut cmd: Commands) {
         for event in card_events.read() {
             use SpellCard::*;
             match event.card {
@@ -85,7 +85,7 @@ pub struct YuyukoPlugin;
 impl Plugin for YuyukoPlugin {
     fn build(&self, app: &mut App) {
         app.register_ldtk_entity::<YuyukoBundle>("Yuyuko")
-            .add_event::<SpawnCardEvent>()
+            .add_message::<SpawnCardEvent>()
             .add_systems(
                 Update,
                 (Yuyuko::fight, Yuyuko::spawn_card, Yuyuko::animation),

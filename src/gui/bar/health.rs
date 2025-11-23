@@ -19,7 +19,7 @@ pub struct HealthBarBundle {
 
 fn update_health_bar(
     mut health_bars: Query<&mut Text, With<HealthBar>>,
-    health_events: EventReader<ChangeHealth>,
+    health_events: MessageReader<ChangeHealth>,
     player: Single<&PlayerStats, With<Player>>,
 ) {
     if health_events.is_empty() {

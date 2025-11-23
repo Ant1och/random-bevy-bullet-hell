@@ -22,10 +22,10 @@ pub enum PlayerState {
 #[derive(Debug, Component)]
 struct PlayerStateBuf(PlayerState);
 
-#[derive(Event, Debug)]
+#[derive(Event, Message, Debug)]
 pub struct ChangePlayerState(pub PlayerState);
 
-#[derive(Event, Debug)]
+#[derive(Event, Message, Debug)]
 pub struct QueuePlayerState(pub PlayerState);
 
 impl PlayerState {
@@ -66,7 +66,7 @@ impl PlayerState {
 
 fn apply_state_buf(
     aseprites: Res<Assets<AsepriteAsset>>,
-    mut change_event: EventWriter<ChangePlayerState>,
+    mut change_event: MessageWriter<ChangePlayerState>,
     player: Single<(Entity, &PlayerStateBuf, &PlayerState, &Aseprite), With<Player>>,
     time: Res<Time>,
     mut cmd: Commands,
@@ -76,35 +76,31 @@ fn apply_state_buf(
 
     let remaining_frames = ase.anim.remaining_tag_frames(ase_asset.info()).unwrap();
     let frame_finished = ase.anim.frame_finished(time.delta());
-    let a = remaining_frames == 0 && frame_finished;
     if state.has_priority() {
         if remaining_frames == 0 && frame_finished {
             change_event.write(ChangePlayerState(state_buf.0.clone()));
             cmd.entity(player).remove::<PlayerStateBuf>();
-            println!("a: {a}");
             return;
         }
     } else {
         change_event.write(ChangePlayerState(state_buf.0.clone()));
         cmd.entity(player).remove::<PlayerStateBuf>();
-        println!("a: {a}");
     }
 }
 
 fn queue_state(
-    mut queue_events: EventReader<QueuePlayerState>,
+    mut queue_events: MessageReader<QueuePlayerState>,
     player: Single<Entity, With<Player>>,
     mut cmd: Commands,
 ) {
     let player = player.into_inner();
     for event in queue_events.read() {
-        println!("{event:?}");
         cmd.entity(player).insert(PlayerStateBuf(event.0.clone()));
     }
 }
 
 fn change_state(
-    mut events: EventReader<ChangePlayerState>,
+    mut events: MessageReader<ChangePlayerState>,
     mut controls_enabled: ResMut<ControlsEnabled>,
     mut physics_enabled: ResMut<PhysicsEnabled>,
     player: Single<&mut PlayerState, With<Player>>,
@@ -119,7 +115,7 @@ fn change_state(
 
 fn walking_state(
     player: Single<(&ActionState<Action>, &PlayerState), With<Player>>,
-    mut event: EventWriter<QueuePlayerState>,
+    mut event: MessageWriter<QueuePlayerState>,
 ) {
     let (input, state) = player.into_inner();
 
@@ -138,8 +134,8 @@ pub(super) struct StatePlugin;
 
 impl Plugin for StatePlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Events<QueuePlayerState>>()
-            .init_resource::<Events<ChangePlayerState>>()
+        app.init_resource::<Messages<QueuePlayerState>>()
+            .init_resource::<Messages<ChangePlayerState>>()
             .add_systems(Update, walking_state)
             .add_systems(Update, queue_state)
             .add_systems(Update, change_state)

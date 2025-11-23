@@ -1,5 +1,5 @@
+use avian2d::prelude::*;
 use bevy::prelude::*;
-use bevy_rapier2d::prelude::*;
 use std::f32::consts::PI;
 
 use super::Acceleration;
@@ -49,11 +49,11 @@ impl MovementType {
 }
 
 fn movement_start_velocity(
-    mut entities: Query<(&MovementType, &Transform, &mut Velocity), With<RigidBodyDisabled>>,
+    mut entities: Query<(&MovementType, &Transform, &mut LinearVelocity), With<RigidBodyDisabled>>,
 ) {
     for (movement, transform, mut velocity) in &mut entities {
         let relative_position = transform.translation.truncate();
-        velocity.linvel = movement.start_velocity(relative_position);
+        velocity.0 = movement.start_velocity(relative_position);
     }
 }
 

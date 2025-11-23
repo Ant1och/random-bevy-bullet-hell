@@ -9,9 +9,9 @@ use crate::{
 };
 use bevy::prelude::*;
 // use bevy_aseprite_ultra::prelude::{AnimationRepeat, AseAnimation};
-use bevy_rapier2d::prelude::Collider;
+use avian2d::prelude::Collider;
 
-#[derive(Event)]
+#[derive(Event, Message)]
 pub struct MeleeEvent {
     area: Rectangle,
     offset: Vec2,
@@ -35,8 +35,8 @@ struct Melee;
 struct MeleeTimer(pub Timer);
 
 fn spawn_attack(
-    mut melee_events: EventReader<MeleeEvent>,
-    mut state_event: EventWriter<QueuePlayerState>,
+    mut melee_events: MessageReader<MeleeEvent>,
+    mut state_event: MessageWriter<QueuePlayerState>,
     mut cmd: Commands,
     player: Single<(Entity, &LookingDirection), With<Player>>,
 ) {
@@ -53,7 +53,7 @@ fn spawn_attack(
                 Melee,
                 MeleeTimer(Timer::new(*duration, TimerMode::Once)),
                 SensorBundle {
-                    collider: Collider::cuboid(area.half_size.x, area.half_size.y),
+                    collider: Collider::rectangle(area.half_size.x, area.half_size.y),
                     ..default()
                 },
                 Transform::from_xyz(offset.x * Into::<f32>::into(look_dir), offset.y, 10.),
@@ -61,7 +61,6 @@ fn spawn_attack(
             .id();
 
         cmd.entity(player).add_child(attack);
-        println!("spawn!");
         state_event.write(QueuePlayerState(PlayerState::Attack));
     }
 }
@@ -72,9 +71,8 @@ fn despawn_attack(
     time: Res<Time>,
 ) {
     for (attack, mut timer) in &mut attacks {
-        if timer.0.tick(time.delta()).finished() {
+        if timer.0.tick(time.delta()).is_finished() {
             cmd.entity(attack).despawn();
-            println!("despawn!");
         }
     }
 }
@@ -83,7 +81,7 @@ pub(super) struct MeleePlugin;
 
 impl Plugin for MeleePlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<MeleeEvent>()
+        app.add_message::<MeleeEvent>()
             .add_systems(Update, (spawn_attack, despawn_attack));
     }
 }

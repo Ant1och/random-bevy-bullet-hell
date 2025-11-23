@@ -4,7 +4,7 @@ use crate::player::state::{PlayerState, StatePlugin};
 use crate::{colliders::ColliderBundle, ground_detection::GroundDetection};
 use bevy::prelude::*;
 use bevy_ecs_ldtk::prelude::*;
-use bevy_rapier2d::prelude::KinematicCharacterController;
+// use bevy_rapier2d::prelude::KinematicCharacterController;
 
 pub mod config;
 use config::PLAYER_DEFAULT_LOOKING_DIRECTION;
@@ -53,7 +53,7 @@ pub struct PlayerBundle {
     #[worldly]
     pub worldly: Worldly,
     pub ground_detection: GroundDetection,
-    pub character_controller: KinematicCharacterController,
+    // pub character_controller: KinematicCharacterController,
     pub input_map: InputMap<Action>,
     pub state: PlayerState,
     #[from_entity_instance]

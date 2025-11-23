@@ -6,19 +6,18 @@ use crate::{
     player::{physics_disabled, physics_enabled, DashTimer, LookingDirection, Player},
     shared::{move_toward_f32, move_toward_vec2},
 };
+use avian2d::prelude::LinearVelocity;
 use bevy::prelude::*;
-use bevy_rapier2d::prelude::Velocity;
-use bevy_rapier2d::prelude::*;
 use leafwing_input_manager::prelude::ActionState;
 
 use crate::player::config::physics::*;
 
 use super::stats::PlayerStats;
 
-#[derive(Event, Default)]
+#[derive(Event, Default, Message)]
 pub struct Dash;
 
-fn dash(looking_direction: &LookDir, direction: &Vec2) -> Vec2 {
+fn apply_dash(looking_direction: &LookDir, direction: &Vec2) -> Vec2 {
     let dash_direction = match direction {
         &Vec2::ZERO => looking_direction.into(),
         _ => direction.normalize_or_zero(),
@@ -26,17 +25,17 @@ fn dash(looking_direction: &LookDir, direction: &Vec2) -> Vec2 {
     dash_direction * PLAYER_DASH_STRENGTH
 }
 
-fn player_dash(
+fn dash(
     player: Single<
         (
             &ActionState<Action>,
             &LookingDirection,
             &PlayerStats,
-            &mut Velocity,
+            &mut LinearVelocity,
         ),
         With<Player>,
     >,
-    mut event_writer: EventWriter<Dash>,
+    mut event_writer: MessageWriter<Dash>,
     mut dash_timer: ResMut<DashTimer>,
 ) {
     let (input, looking_direction, PlayerStats { stamina, .. }, mut velocity) = player.into_inner();
@@ -44,28 +43,28 @@ fn player_dash(
     let direction = input.axis_pair(&Action::Direction);
 
     if *stamina > 0 && input.just_pressed(&Action::Dash) {
-        velocity.linvel = dash(&looking_direction.0, &direction);
+        velocity.0 = apply_dash(&looking_direction.0, &direction);
         dash_timer.0.reset();
         event_writer.write(Dash);
     }
 }
 
-fn player_gravity(
-    mut player: Single<&mut Velocity, With<Player>>,
+fn gravity(
+    mut player: Single<&mut LinearVelocity, With<Player>>,
     time: Res<Time>,
     mut dash_timer: ResMut<DashTimer>,
 ) {
     let delta = time.delta_secs_f64();
-    let velocity = &mut player.linvel;
+    let velocity = &mut player.0;
 
-    if dash_timer.0.tick(time.delta()).finished() {
+    if dash_timer.0.tick(time.delta()).is_finished() {
         velocity.y -= (PLAYER_GRAVITY * delta) as f32;
     }
 }
 
-fn player_decelleration(mut player: Single<&mut Velocity, With<Player>>, time: Res<Time>) {
+fn decelleration(mut player: Single<&mut LinearVelocity, With<Player>>, time: Res<Time>) {
     let delta = time.delta().as_secs_f64();
-    let velocity = &mut player.linvel;
+    let velocity = &mut player.0;
     let decelleration_x = PLAYER_DECELLERATION * (velocity.x.abs().sqrt() + 1.) as f64 * delta;
     let decelleration_y = PLAYER_DECELLERATION * (velocity.y.abs().sqrt() + 1.) as f64 * delta;
     let decelleration_y_down = PLAYER_DECELLERATION / PLAYER_GRAVITY * delta;
@@ -78,22 +77,21 @@ fn player_decelleration(mut player: Single<&mut Velocity, With<Player>>, time: R
     velocity.x = move_toward_f32(velocity.x, 0., decelleration_x);
 }
 
-fn player_jump(
-    player: Single<(&ActionState<Action>, &mut Velocity, &GroundDetection), With<Player>>,
+fn jump(
+    player: Single<(&ActionState<Action>, &mut LinearVelocity, &GroundDetection), With<Player>>,
 ) {
     let (input, mut velocity, GroundDetection { grounded, .. }) = player.into_inner();
-
     if input.pressed(&Action::Jump) && *grounded {
-        velocity.linvel.y = PLAYER_JUMP_STRENGTH;
+        velocity.0.y = PLAYER_JUMP_STRENGTH;
     }
 }
 
-fn player_horizontal_movement(
-    player: Single<(&ActionState<Action>, &mut Velocity), With<Player>>,
+fn horizontal_movement(
+    player: Single<(&ActionState<Action>, &mut LinearVelocity), With<Player>>,
     time: Res<Time>,
 ) {
     let (input, mut velocity) = player.into_inner();
-    let velocity = &mut velocity.linvel;
+    let velocity = &mut velocity.0;
     let direction = input.axis_pair(&Action::Direction);
 
     let delta = time.delta().as_secs_f64();
@@ -105,9 +103,7 @@ fn player_horizontal_movement(
     }
 }
 
-fn player_looking_direction(
-    player: Single<(&ActionState<Action>, &mut LookingDirection), With<Player>>,
-) {
+fn looking_direction(player: Single<(&ActionState<Action>, &mut LookingDirection), With<Player>>) {
     let (input, mut looking_direction) = player.into_inner();
     let direction = input.axis_pair(&Action::Direction);
 
@@ -116,27 +112,16 @@ fn player_looking_direction(
     }
 }
 
-fn player_autostep(
-    ground_detection: Single<&GroundDetection, With<Player>>,
-    controller: Single<&mut KinematicCharacterController>,
-) {
-    let mut controller = controller.into_inner();
-    let grounded = ground_detection.grounded;
-    if grounded {
-        controller.translation = Some(Vec2::new(0., PLAYER_AUTOSTEP_AMOUNT));
-    }
-}
-
-fn stop(player: Single<&mut Velocity, With<Player>>) {
+fn stop(player: Single<&mut LinearVelocity, With<Player>>) {
     let mut velocity = player.into_inner();
-    velocity.linvel = move_toward_vec2(velocity.linvel, Vec2::ZERO, PLAYER_DECELLERATION / 5.);
+    velocity.0 = move_toward_vec2(velocity.0, Vec2::ZERO, PLAYER_DECELLERATION / 5.);
 }
 
 pub struct PlayerPhysicsPlugin;
 
 impl Plugin for PlayerPhysicsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<Dash>()
+        app.add_message::<Dash>()
             .insert_resource(DashTimer(Timer::from_seconds(
                 PLAYER_DASH_BUFFER,
                 TimerMode::Once,
@@ -144,16 +129,15 @@ impl Plugin for PlayerPhysicsPlugin {
             .add_systems(
                 Update,
                 (
-                    player_jump.run_if(controls_enabled),
+                    jump.run_if(controls_enabled),
                     (
-                        player_dash.run_if(controls_enabled),
-                        player_gravity.run_if(physics_enabled),
+                        dash.run_if(controls_enabled),
+                        gravity.run_if(physics_enabled),
                     )
                         .chain(),
-                    player_horizontal_movement.run_if(controls_enabled),
-                    player_looking_direction.run_if(controls_enabled),
-                    player_autostep.run_if(physics_enabled),
-                    player_decelleration.run_if(physics_enabled),
+                    horizontal_movement.run_if(controls_enabled),
+                    looking_direction.run_if(controls_enabled),
+                    decelleration.run_if(physics_enabled),
                     stop.run_if(physics_disabled),
                 ),
             );
@@ -176,16 +160,22 @@ fn dash_direction() {
     ];
 
     let dir = Vec2::new(0., 0.);
-    assert_eq!(dash(&LookDir::Left, &dir).normalize_or_zero(), Vec2::NEG_X);
-    assert_eq!(dash(&LookDir::Right, &dir).normalize_or_zero(), Vec2::X);
+    assert_eq!(
+        apply_dash(&LookDir::Left, &dir).normalize_or_zero(),
+        Vec2::NEG_X
+    );
+    assert_eq!(
+        apply_dash(&LookDir::Right, &dir).normalize_or_zero(),
+        Vec2::X
+    );
 
     for dir in DIRECTIONS {
         assert_eq!(
-            (dash(&LookDir::Right, dir).normalize_or_zero() * PRECCISION).round(),
+            (apply_dash(&LookDir::Right, dir).normalize_or_zero() * PRECCISION).round(),
             (dir.normalize_or_zero() * PRECCISION).round()
         );
         assert_eq!(
-            (dash(&LookDir::Left, dir).normalize_or_zero() * PRECCISION).round(),
+            (apply_dash(&LookDir::Left, dir).normalize_or_zero() * PRECCISION).round(),
             (dir.normalize_or_zero() * PRECCISION).round()
         );
     }

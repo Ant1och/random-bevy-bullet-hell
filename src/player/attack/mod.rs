@@ -12,7 +12,7 @@ use leafwing_input_manager::prelude::ActionState;
 
 mod melee;
 
-fn attack(input: Single<&ActionState<Action>, With<Player>>, mut event: EventWriter<MeleeEvent>) {
+fn attack(input: Single<&ActionState<Action>, With<Player>>, mut event: MessageWriter<MeleeEvent>) {
     let keys = input.into_inner();
     if keys.just_pressed(&Action::Attack) {
         event.write(MeleeEvent::new(

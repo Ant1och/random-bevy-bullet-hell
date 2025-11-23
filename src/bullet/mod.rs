@@ -10,8 +10,7 @@ pub mod config;
 
 mod animation;
 use animation::BulletAnimationPlugin;
-use bevy_rapier2d::plugin::ReadRapierContext;
-use bevy_rapier2d::prelude::Velocity;
+use avian2d::prelude::{CollisionStart, LinearVelocity};
 
 #[derive(PartialEq, Debug, Default, Component)]
 pub struct Bullet;
@@ -29,7 +28,7 @@ pub struct BulletBundle {
     pub animation: AseAnimation,
     #[from_entity_instance]
     pub sensor_bundle: SensorBundle,
-    pub velocity: Velocity,
+    pub linear_velocity: LinearVelocity,
     pub acceleration: Acceleration,
     pub params: BulletParams,
     pub movement: MovementType,
@@ -40,18 +39,23 @@ pub struct BulletBundle {
 }
 
 fn bullet_player_collision(
-    rapier_context: ReadRapierContext,
-    player: Single<Entity, With<Player>>,
+    mut collision_events: MessageReader<CollisionStart>,
+    player_query: Query<Entity, With<Player>>,
     bullet_query: Query<Entity, With<Bullet>>,
-    mut health_event: EventWriter<ChangeHealth>,
+    mut health_event: MessageWriter<ChangeHealth>,
 ) -> Result {
-    let context = rapier_context.single()?;
-
-    if bullet_query
-        .iter()
-        .any(|bullet| context.intersection_pair(bullet, player.entity()) == Some(true))
-    {
-        health_event.write(ChangeHealth(-1));
+    for collision_event in collision_events.read() {
+        let e1 = collision_event
+            .body1
+            .expect("Colliding bodies should be valid entities.");
+        let e2 = collision_event
+            .body2
+            .expect("Colliding bodies should be valid entities.");
+        if (player_query.contains(e1) || player_query.contains(e2))
+            && (bullet_query.contains(e2) || bullet_query.contains(e1))
+        {
+            health_event.write(ChangeHealth(-1));
+        }
     }
     Ok(())
 }

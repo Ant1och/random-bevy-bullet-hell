@@ -19,7 +19,7 @@ pub struct StaminaBarBundle {
 
 fn update(
     mut stamina_bars: Query<&mut Text, With<StaminaBar>>,
-    stamina_events: EventReader<ChangeStamina>,
+    stamina_events: MessageReader<ChangeStamina>,
     player: Single<&PlayerStats, With<Player>>,
 ) {
     if stamina_events.is_empty() {
