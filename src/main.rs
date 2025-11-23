@@ -50,7 +50,7 @@ fn main() {
                 .set(PhysicsInterpolationPlugin::interpolate_all())
                 .build()
                 .disable::<JointPlugin>(),
-            avian2d::debug_render::PhysicsDebugPlugin,
+            // avian2d::debug_render::PhysicsDebugPlugin,
         ))
         .insert_resource(LevelSelection::iid("a315ac10-66b0-11ec-9cd7-99f223ad6ade"))
         .insert_resource(LdtkSettings {
