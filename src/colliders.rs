@@ -1,7 +1,6 @@
 use bevy::prelude::*;
 use bevy_ecs_ldtk::prelude::*;
 
-// use bevy_rapier2d::dynamics::GravityScale;
 use avian2d::prelude::*;
 
 use crate::player::config::collision::*;
@@ -71,7 +70,6 @@ impl From<&EntityInstance> for ColliderBundle {
         match entity_instance.identifier.as_ref() {
             "Player" => ColliderBundle {
                 collider: Collider::rectangle(PLAYER_WIDTH, PLAYER_HEIGHT),
-                // collider: Collider::compound(player_shape),
                 rigid_body: RigidBody::Dynamic,
                 restitution: Restitution::ZERO,
                 friction: Friction::ZERO,

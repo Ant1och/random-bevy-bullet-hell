@@ -3,7 +3,6 @@ use std::collections::HashSet;
 use bevy::{platform::collections::HashMap, prelude::*};
 use bevy_ecs_ldtk::prelude::*;
 
-// use bevy_rapier2d::prelude::*;
 use avian2d::prelude::*;
 
 #[derive(Eq, PartialEq, Debug, Default, Component)]
@@ -161,15 +160,17 @@ pub fn spawn_wall_collision(
                     for wall_rect in wall_rects {
                         level
                             .spawn_empty()
-                            .insert(Collider::rectangle(
+                            .insert(Collider::round_rectangle(
                                 (wall_rect.right as f32 - wall_rect.left as f32 + 1.)
                                     * grid_size as f32
-                                    - 0.9,
+                                    - 0.,
                                 (wall_rect.top as f32 - wall_rect.bottom as f32 + 1.)
                                     * grid_size as f32
-                                    - 0.2,
+                                    - 0.,
+                                0.,
                             ))
                             .insert(RigidBody::Static)
+                            .insert(ColliderDensity(100.))
                             .insert(Dummy)
                             .insert(CollisionEventsEnabled)
                             .insert(Friction::ZERO)

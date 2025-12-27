@@ -74,7 +74,7 @@ fn apply_state_buf(
     let (player, state_buf, state, ase) = player.into_inner();
     let ase_asset = aseprites.get(&ase.asset).unwrap();
 
-    let remaining_frames = ase.anim.remaining_tag_frames(ase_asset.info()).unwrap();
+    let remaining_frames = ase.anim.remaining_tag_frames(&ase_asset.info).unwrap();
     let frame_finished = ase.anim.frame_finished(time.delta());
     if state.has_priority() {
         if remaining_frames == 0 && frame_finished {

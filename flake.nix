@@ -1,6 +1,6 @@
 {
   inputs = {
-    fenix.url = "github:nix-community/fenix/staging";
+    fenix.url = "github:nix-community/fenix";
     naersk.url = "github:nix-community/naersk/master";
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     utils.url = "github:numtide/flake-utils";

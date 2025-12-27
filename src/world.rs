@@ -2,8 +2,6 @@ use crate::player::Player;
 use avian2d::prelude::Gravity;
 use bevy::prelude::*;
 use bevy_ecs_ldtk::prelude::*;
-// use bevy_rapier2d::prelude::*;
-// use avian2d::prelude::*;
 
 use crate::state::AppState;
 

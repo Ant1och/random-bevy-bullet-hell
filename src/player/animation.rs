@@ -29,7 +29,7 @@ fn player_animation(
 ) {
     let (state, mut ase) = player.into_inner();
     for _ in events.read() {
-        let info = aseprites.get(&ase.asset).unwrap().info();
+        let info = &aseprites.get(&ase.asset).unwrap().info;
         ase.anim = AsepriteAnimation::new(info, state.animation_tag());
     }
 }
@@ -52,13 +52,13 @@ fn set_player_sprite(
 
     let ase_handle = &ase_handles[0];
     let ase_asset = ase_assets.get(ase_handle).unwrap();
-    let anim = AsepriteAnimation::new(ase_asset.info(), PlayerState::default().animation_tag());
+    let anim = AsepriteAnimation::new(&ase_asset.info, PlayerState::default().animation_tag());
     cmd.entity(player).insert((
         Sprite {
-            image: ase_asset.texture().clone(),
+            image: ase_asset.atlas_texture.clone(),
             texture_atlas: Some(TextureAtlas {
                 index: anim.current_frame(),
-                layout: ase_asset.layout().clone(),
+                layout: ase_asset.atlas_layout.clone(),
             }),
             ..default()
         },

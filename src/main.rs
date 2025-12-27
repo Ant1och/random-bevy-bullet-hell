@@ -1,13 +1,14 @@
 #![warn(clippy::all)]
 
-use avian2d::prelude::{JointPlugin, PhysicsInterpolationPlugin};
+use avian2d::{
+    dynamics::solver::SolverConfig,
+    prelude::{JointPlugin, PhysicsInterpolationPlugin},
+};
 use bevy::{prelude::*, window::PresentMode};
 use bevy_aseprite_ultra::AsepriteUltraPlugin;
 use bevy_ecs_ldtk::prelude::*;
 use bevy_inspector_egui::{bevy_egui::EguiPlugin, quick::WorldInspectorPlugin};
 use bevy_mod_aseprite::AsepritePlugin;
-// use bevy_rapier2d::{prelude::*, rapier::prelude::IntegrationParameters};
-// use std::num::NonZero;
 
 mod bullet;
 mod bullet_pattern;
@@ -35,7 +36,7 @@ fn main() {
                 .set(ImagePlugin::default_nearest())
                 .set(WindowPlugin {
                     primary_window: Some(Window {
-                        present_mode: PresentMode::AutoNoVsync,
+                        present_mode: PresentMode::AutoVsync,
                         ..default()
                     }),
                     ..default()
@@ -43,6 +44,14 @@ fn main() {
         )
         .add_plugins(AsepriteUltraPlugin)
         .add_plugins(AsepritePlugin)
+        .insert_resource(SolverConfig {
+            contact_damping_ratio: 10.0,
+            contact_frequency_factor: 1.5,
+            max_overlap_solve_speed: 1.,
+            warm_start_coefficient: 1.0,
+            restitution_threshold: 1.,
+            restitution_iterations: 1,
+        })
         .add_plugins((
             LdtkPlugin,
             avian2d::PhysicsPlugins::default()
@@ -50,7 +59,7 @@ fn main() {
                 .set(PhysicsInterpolationPlugin::interpolate_all())
                 .build()
                 .disable::<JointPlugin>(),
-            // avian2d::debug_render::PhysicsDebugPlugin,
+            avian2d::debug_render::PhysicsDebugPlugin,
         ))
         .insert_resource(LevelSelection::iid("a315ac10-66b0-11ec-9cd7-99f223ad6ade"))
         .insert_resource(LdtkSettings {
